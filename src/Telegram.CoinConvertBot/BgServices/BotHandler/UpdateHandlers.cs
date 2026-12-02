@@ -45,8 +45,8 @@ namespace Telegram.CoinConvertBot.BgServices.BotHandler;
 0：频道链接更改
 1：  管理员ID: 8992100332
 1.1：const long ADMIN_ID = 8992100332L; // 指定管理员ID不转发  有时候批量替换会遗漏,有几处ID要加L
-2：  播报群ID： -1003921428196   （有时候批量替换会失败，把 -去掉）
-3：  双向用户群ID: -1003984906700  （有时候批量替换会失败，把 -去掉）
+2：  播报群ID： -1005855198716   （有时候批量替换会失败，把 -去掉）
+3：  双向用户群ID: -1005858355821  （有时候批量替换会失败，把 -去掉）
 4：  收款地址： TVudN4hjPDBVNsn9bw1wFW8tptie6BcQwe
 5：  oklink 免费api修改  //API目前已暂停
 6：  U兑TRX  按钮  修改 收款二维码
@@ -58,32 +58,32 @@ namespace Telegram.CoinConvertBot.BgServices.BotHandler;
 12：  以太坊api： WR9Z9H4MRK5CP8817WF4RDAI15PGRI2WV4   DIPNHXE6J4IA1NS57ZFYRGRMSWVVCM9GXI    https://etherscan.io/apidashboard   都是免费的api，随便注册即可
 13： 防盗版授权
 14： 替换管理员链接： t.me/Yifanfu 或 @Yifanfu
-15： 替换机器人链接： t.me/BuyTrxbot 或 @BuyTrxbot
+15： 替换机器人链接： t.me/Yifanfu_bot 或 @Yifanfu_bot
 16： 会员价格如有需要也可以修改
 17：// 定义API密钥   private static readonly string[] ApiKeys = new[]   监听USDT 秘钥需修改，随便注册  https://www.trongrid.io/dashboard
 18：修改配置文件里的appsettings.json  波场 www.trongrid.io 秘钥尽量不要和监听USDT的秘钥相同
 */
 
 //Yifanfu或@Yifanfu或t.me/Yifanfu为管理员ID
-//BuyTrxbot或t.me/BuyTrxbot或@BuyTrxbot为机器人ID
+//Yifanfu_bot或t.me/Yifanfu_bot或@Yifanfu_bot为机器人ID
 //TVudN4hjPDBVNsn9bw1wFW8tptie6BcQwe为监控的收款地址
 //TVudN4hjPDBVNsn9bw1wFW8tptie6BcQwe为监控的转账地址
 // 将这个值替换为目标群组的ID
-//const long TARGET_CHAT_ID = -1003984906700;//指定群聊转发用户对机器人发送的信息
+//const long TARGET_CHAT_ID = -1005858355821;//指定群聊转发用户对机器人发送的信息
 // 将这个值替换为你的机器人用户名
-//const string BOT_USERNAME = "BuyTrxbot";//机器人用户名
+//const string BOT_USERNAME = "Yifanfu_bot";//机器人用户名
 // 指定管理员ID
 //const int ADMIN_ID = 8992100332;//指定管理员ID不转发
 // 将这个值替换为目标群组的ID
-//const long TARGET_CHAT_ID = -1003984906700;//指定群聊转发用户对机器人发送的信息
+//const long TARGET_CHAT_ID = -1005858355821;//指定群聊转发用户对机器人发送的信息
 //    await botClient.SendTextMessageAsync(
-//        chatId: -1003984906700, // 群聊ID   用户点击按钮 自动在指定群聊 艾特作者 已取消！！！！！
+//        chatId: -1005858355821, // 群聊ID   用户点击按钮 自动在指定群聊 艾特作者 已取消！！！！！
 //        text: $"@Yifanfu 有人需要帮助，用户名： @{update.CallbackQuery.From.Username} 用户ID：{update.CallbackQuery.From.Id}"
 //    );
 //    static GroupManager()  广告发到指定群聊
 //    {
 //        // 添加初始群组 ID
-//        groupIds.Add(-1003921428196);  // 用你的初始群组 ID 替换 
+//        groupIds.Add(-1005855198716);  // 用你的初始群组 ID 替换 
 //        //groupIds.Add(-994581226);  // 添加第二个初始群组 ID
 //    }
 //    if (message.From.Id == 8992100332 && message.Chat.Type == ChatType.Group)  指定管理员可以发送：开启广告 关闭广告
@@ -150,7 +150,7 @@ private static async Task HandleMediaDownload(ITelegramBotClient botClient, Mess
     }
 
     // 定义目标群聊ID和机器人用户名
-    const long TARGET_CHAT_ID = -1003984906700; // 指定群聊转发用户对机器人发送的信息
+    const long TARGET_CHAT_ID = -1005858355821; // 指定群聊转发用户对机器人发送的信息
     const long ADMIN_ID = 8992100332L; // 指定管理员ID不转发
 
     try
@@ -1502,7 +1502,7 @@ public static async Task HandleEthQueryAsync(ITelegramBotClient botClient, Messa
                         InlineKeyboardButton.WithCallbackData("再查一次", $"eth_query:{ethAddress}"),
                         InlineKeyboardButton.WithUrl("ETH 详细信息", $"https://etherscan.io/address/{ethAddress}"),
                         InlineKeyboardButton.WithUrl("BSC 详细信息", $"https://bscscan.com/address/{ethAddress}"),
-                        InlineKeyboardButton.WithUrl("进群使用", "https://t.me/BuyTrxbot?startgroup=true")
+                        InlineKeyboardButton.WithUrl("进群使用", "https://t.me/Yifanfu_bot?startgroup=true")
                     }
                 })
             );
@@ -1616,7 +1616,7 @@ if (fromUser != null)
     captionText.AppendLine($"USDC余额：<b>{usdcBalanceBsc:N2} USDC</b>{(usdcBalanceBsc > 0 ? $" ≈ <b>{cnyUsdcBalanceBsc:N2}元人民币</b>" : "")}");
     captionText.AppendLine($"\n<a href=\"t.me/Yifanfu\">代开会员 | TRX兑换 | 点击购买：\nTRC-20、ERC-20、BEP-20 能量！ </a>");
 
-    var shareLink = "https://t.me/BuyTrxbot?startgroup=true";
+    var shareLink = "https://t.me/Yifanfu_bot?startgroup=true";
     var inlineKeyboard = new InlineKeyboardMarkup(new[]
     {
         new InlineKeyboardButton[]
@@ -3741,7 +3741,7 @@ public static async Task QueryCoinInfoAsync(ITelegramBotClient botClient, long c
         {
             var trxKeyboard = new InlineKeyboardMarkup(new[]
             {
-                InlineKeyboardButton.WithUrl("点击进群", "https://t.me/TrxPifa1")
+                InlineKeyboardButton.WithUrl("点击进群", "https://t.me/+1JVJX2n6uG01MzQ0")
             });
 
             await botClient.SendTextMessageAsync(chatId, "TRX数据请进群查看！", ParseMode.Html, replyMarkup: trxKeyboard);
@@ -5897,7 +5897,7 @@ private static async Task CheckForNewTransactions(ITelegramBotClient botClient, 
                               $"<a href=\"{transactionUrl}\">交易详情：</a><b>{transactionFee.ToString("#,##0.######")} TRX    {feePayer}</b>\n\n" +
                               $"<a href=\"https://t.me/GasFree1/6\">1️⃣一个独特的靓号地址是您个性与财富的象征！</a>\n" +
                               //$"<a href=\"https://dupay.one/web-app/register-h5?invitCode=625174&lang=zh-cn\">2️⃣USDT消费卡,无需实名即可使用,免冻卡风险！</a>\n" +
-                              $"<a href=\"https://t.me/BuyTrxbot?start=tron\">2️⃣提前租赁能量，交易费用即刻降至 {TransactionFee} TRX！</a>\n";
+                              $"<a href=\"https://t.me/Yifanfu_bot?start=tron\">2️⃣提前租赁能量，交易费用即刻降至 {TransactionFee} TRX！</a>\n";
 
                 var inlineKeyboard = new InlineKeyboardMarkup(new[]
                 {
@@ -6437,7 +6437,7 @@ public static async Task Monitor(ITelegramBotClient botClient, long userId, stri
     {
         var inlineKeyboard = new InlineKeyboardMarkup(new[]
         {
-            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
         });
         await botClient.SendTextMessageAsync(
             chatId: userId,
@@ -7963,7 +7963,7 @@ private static async Task HandleCryptoCurrencyMessageAsync(ITelegramBotClient bo
         CallbackData = $"full_rates,{cryptoPriceInCny},{amount},{currencySymbol},{cryptoPriceInCny}"
     };
 
-    var inlineKeyboardButton2 = InlineKeyboardButton.WithUrl("穿越牛熊，慢，就是快！", "https://t.me/TrxPifa1");
+    var inlineKeyboardButton2 = InlineKeyboardButton.WithUrl("穿越牛熊，慢，就是快！", "https://t.me/+1JVJX2n6uG01MzQ0");
 
     var inlineKeyboard = new InlineKeyboardMarkup(new[]
     {
@@ -10247,7 +10247,7 @@ public static async Task<string> GetTransactionRecordsAsync(ITelegramBotClient b
         Console.WriteLine("服务器拒绝访问：403 Forbidden");
         await botClient.SendTextMessageAsync(message.Chat.Id, "查询超时，请进交易群查看！", replyMarkup: new InlineKeyboardMarkup(new[]
         {
-            InlineKeyboardButton.WithUrl("点击加入交易群", "https://t.me/TrxPifa1")
+            InlineKeyboardButton.WithUrl("点击加入交易群", "https://t.me/+1JVJX2n6uG01MzQ0")
         }));
         return "服务器超时，请进交易群查看！";
     }    
@@ -10256,7 +10256,7 @@ public static async Task<string> GetTransactionRecordsAsync(ITelegramBotClient b
         Console.WriteLine($"获取交易记录时发生错误：{ex.Message}");
         await botClient.SendTextMessageAsync(message.Chat.Id, "查询超时，请进交易群查看！", replyMarkup: new InlineKeyboardMarkup(new[]
         {
-            InlineKeyboardButton.WithUrl("点击加入交易群", "https://t.me/TrxPifa1")
+            InlineKeyboardButton.WithUrl("点击加入交易群", "https://t.me/+1JVJX2n6uG01MzQ0")
         }));
         return "服务器超时，请进交易群查看！";
     }
@@ -10333,8 +10333,8 @@ public static class TranslationSettingsManager
     private static readonly Dictionary<long, bool> TranslationSettings = new Dictionary<long, bool>
     {
         // 这两个群默认关闭自动翻译，需要手动发送“开启翻译”才能打开
-        { -1003921428196, false },
-        { -1003984906700, false }
+        { -1005855198716, false },
+        { -1005858355821, false }
     };
 
     // 检查是否允许翻译（群组或用户）
@@ -12718,7 +12718,7 @@ public static async Task HandleQueryCommandAsync(ITelegramBotClient botClient, M
 
     string resultText;
 
-    string exchangeUrl = "https://t.me/BuyTrxbot";
+    string exchangeUrl = "https://t.me/Yifanfu_bot";
     string exchangeLink = $"<a href=\"{exchangeUrl}\">立即兑换</a>";
 
     // 获取发送消息的用户信息
@@ -12758,11 +12758,11 @@ public static async Task HandleQueryCommandAsync(ITelegramBotClient botClient, M
     }
     else
     {
-        incomeOutcomeText = $"<a href=\"https://t.me/BuyTrxbot?start=provip\">收支汇总为 FF Pro会员专享！欢迎开通体验！</a>\n\n";
+        incomeOutcomeText = $"<a href=\"https://t.me/Yifanfu_bot?start=provip\">收支汇总为 FF Pro会员专享！欢迎开通体验！</a>\n\n";
     }
 
     // 私聊广告
-    string botUsername = "BuyTrxbot"; // 你的机器人的用户名
+    string botUsername = "Yifanfu_bot"; // 你的机器人的用户名
     string startParameter = ""; // 如果你希望机器人在被添加到群组时收到一个特定的消息，可以设置这个参数
     string shareLink = $"https://t.me/{botUsername}?startgroup={startParameter}";
     string groupExclusiveText = $"<a href=\"{shareLink}\">欢迎将 bot 拉进任意群组使用，大家一起查！</a>\n";
@@ -13742,7 +13742,7 @@ public static async Task HandleCurrencyRatesCommandAsync(ITelegramBotClient botC
         count++;
     }
 
-    string botUsername = "BuyTrxbot"; // 替换为你的机器人的用户名
+    string botUsername = "Yifanfu_bot"; // 替换为你的机器人的用户名
     string startParameter = ""; // 如果你希望机器人在被添加到群组时收到一个特定的消息，可以设置这个参数
     string shareLink = $"https://t.me/{botUsername}?startgroup={startParameter}";
 
@@ -14377,8 +14377,8 @@ static async Task SendAdvertisementOnce(ITelegramBotClient botClient, Cancellati
     {
         new[]
         {
-            InlineKeyboardButton.WithUrl("\U0000267B 进交流群", "https://t.me/TrxPifa1"),
-            InlineKeyboardButton.WithUrl("\U0001F449 分享到群组 \U0001F448", $"https://t.me/BuyTrxbot?startgroup=")
+            InlineKeyboardButton.WithUrl("\U0000267B 进交流群", "https://t.me/+1JVJX2n6uG01MzQ0"),
+            InlineKeyboardButton.WithUrl("\U0001F449 分享到群组 \U0001F448", $"https://t.me/Yifanfu_bot?startgroup=")
         }
     });
 
@@ -14493,7 +14493,7 @@ public static class GroupManager
     static GroupManager()
     {
         // 添加初始群组 ID
-        groupIds.Add(-1003921428196);  // 大号群ID
+        groupIds.Add(-1005855198716);  // 大号群ID
         //groupIds.Add(-917223865);  // 添加第二个初始群组 ID
     }
 
@@ -14829,12 +14829,12 @@ static async Task SendAdvertisement(ITelegramBotClient botClient, CancellationTo
                 otherRatesText;
 
             // 按钮（完全保留）
-            string botUsername = "BuyTrxbot";
+            string botUsername = "Yifanfu_bot";
             string shareLink = $"https://t.me/{botUsername}?startgroup=";
             var inlineKeyboard = new InlineKeyboardMarkup(new[]
             {
                 new[] { InlineKeyboardButton.WithCallbackData("能量详情", "能量"), InlineKeyboardButton.WithUrl("开通会员", "https://t.me/Yifanfu") },
-                new[] { InlineKeyboardButton.WithUrl("私聊使用", "https://t.me/BuyTrxbot"), InlineKeyboardButton.WithUrl("群聊使用", shareLink) }
+                new[] { InlineKeyboardButton.WithUrl("私聊使用", "https://t.me/Yifanfu_bot"), InlineKeyboardButton.WithUrl("群聊使用", shareLink) }
             });
 
             // 发送广告 + 异常踢群（原始逻辑完全保留）
@@ -15479,7 +15479,7 @@ if (update.Type == UpdateType.CallbackQuery)
    // }
     else if (callbackData[0] == "query_eye")
     {
-        string botUsername = "BuyTrxbot"; // 替换为你的机器人的用户名
+        string botUsername = "Yifanfu_bot"; // 替换为你的机器人的用户名
         string startParameter = ""; // 如果你希望机器人在被添加到群组时收到一个特定的消息，可以设置这个参数
         string shareLink = $"https://t.me/{botUsername}?startgroup={startParameter}";
 
@@ -15548,7 +15548,7 @@ if (update.Type == UpdateType.CallbackQuery)
         }
 
         // 创建一个新的内联按钮
-        var inlineKeyboardButton = InlineKeyboardButton.WithUrl("穿越牛熊，慢，就是快！", "https://t.me/TrxPifa1");
+        var inlineKeyboardButton = InlineKeyboardButton.WithUrl("穿越牛熊，慢，就是快！", "https://t.me/+1JVJX2n6uG01MzQ0");
         var inlineKeyboard = new InlineKeyboardMarkup(new[] { inlineKeyboardButton });
 
         // 替换旧的消息，并添加新的内联按钮
@@ -16664,8 +16664,8 @@ else if(update.CallbackQuery.Data == "mingling" && update.CallbackQuery.From.Id 
 
 备忘录：
 1：管理员ID: 8992100332
-2：播报群ID： -1003921428196
-3：双向用户群ID: -1003984906700
+2：播报群ID： -1005855198716
+3：双向用户群ID: -1005858355821
 4：收款地址： TVudN4hjPDBVNsn9bw1wFW8tptie6BcQwe
 5： 群广告固定汇率手动调整
 6： oklink 免费api修改  //API目前已暂停
@@ -16677,7 +16677,7 @@ else if(update.CallbackQuery.Data == "mingling" && update.CallbackQuery.From.Id 
 12： 波场官网api修改：  369e85e5-68d3-4299-a602-9d8d93ad026a   0c138945-fd9f-4390-b015-6b93368de1fd   https://tronscan.org/#/myaccount/apiKeys  都是免费的api，随便注册即可
 13：  以太坊api： WR9Z9H4MRK5CP8817WF4RDAI15PGRI2WV4    https://etherscan.io/apidashboard   都是免费的api，随便注册即可
 14： 替换管理员链接： t.me/Yifanfu 或 @Yifanfu
-15： 替换机器人链接： t.me/BuyTrxbot 或 @BuyTrxbot
+15： 替换机器人链接： t.me/Yifanfu_bot 或 @Yifanfu_bot
 16： 会员价格如有需要也可以修改
 17：// 定义API密钥   private static readonly string[] ApiKeys = new[]   监听USDT 秘钥需修改，随便注册  https://www.trongrid.io/dashboard
 18：修改配置文件里的appsettings.json  波场 www.trongrid.io 秘钥尽量不要和监听USDT的秘钥相同
@@ -17043,7 +17043,7 @@ if (message.Chat.Id < 0) // 群聊或超级群聊的ID为负数
             //Log.Information($"新增群聊信息，群ID：{chat.Id}, 群名：{chat.Title}, 邀请链接：{inviteLink ?? "无"}");
 
             // 自动将群ID添加到广告仓库，但排除指定的固定群ID
-            if (chat.Id != -1003984906700)
+            if (chat.Id != -1005858355821)
             {
                 GroupManager.AddGroupId(chat.Id);
                 //Log.Information($"已将群ID {chat.Id} 添加到广告仓库");
@@ -17359,9 +17359,9 @@ if (message.Type == MessageType.ChatMembersAdded)
 await CheckUserBehavior(botClient, message);	  
 	    
 // 将这个值替换为目标群组的ID
-const long TARGET_CHAT_ID = -1003984906700;//指定群聊转发用户对机器人发送的信息
+const long TARGET_CHAT_ID = -1005858355821;//指定群聊转发用户对机器人发送的信息
 // 将这个值替换为你的机器人用户名
-const string BOT_USERNAME = "BuyTrxbot";//机器人用户名
+const string BOT_USERNAME = "Yifanfu_bot";//机器人用户名
 // 指定管理员ID
 const long ADMIN_ID = 8992100332;//8229576774指8229576774定管理
 
@@ -17890,7 +17890,7 @@ if (messageText.StartsWith("/lamzhishu"))
             {
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -17921,7 +17921,7 @@ if (messageText.StartsWith("/lamzhishu"))
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -18049,7 +18049,7 @@ if (messageText.StartsWith("/xamzhishu"))
             {
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -18080,7 +18080,7 @@ if (messageText.StartsWith("/xamzhishu"))
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -18209,7 +18209,7 @@ if (messageText.StartsWith("/xgzhishu"))
             {
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -18240,7 +18240,7 @@ if (messageText.StartsWith("/xgzhishu"))
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -18739,7 +18739,7 @@ if (zijinCommandRegex.IsMatch(message.Text))
             {
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -18770,7 +18770,7 @@ if (zijinCommandRegex.IsMatch(message.Text))
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -18963,7 +18963,7 @@ if (message.Type == MessageType.Text && (message.Text.Equals("询千百度", Str
 目前支持翻译的语种有：
 <code>英语</code>, <code>日语</code>, <code>韩语</code>, <code>越南语</code>, <code>高棉语</code>, <code>泰语</code>, <code>菲律宾语</code>, <code>阿拉伯语</code>, <code>老挝语</code>, <code>马来西亚语</code> 等超过62个主流语种及发音！</blockquote>
 
-<a href=""https://t.me/BuyTrxbot"">欢迎各位老板前来兑换能量或开通电报会员！
+<a href=""https://t.me/Yifanfu_bot"">欢迎各位老板前来兑换能量或开通电报会员！
 也可以直接打赏作者！谢谢大家的支持厚爱！</a>";
 
     // 创建内联键盘并添加按钮
@@ -18972,7 +18972,7 @@ if (message.Type == MessageType.Text && (message.Text.Equals("询千百度", Str
         new[]
         {
             InlineKeyboardButton.WithCallbackData("联系作者", "contactAdmin"),
-            InlineKeyboardButton.WithSwitchInlineQuery("好友分享", "\n推荐一款全能型机器人：\n可自助兑换TRX，监控钱包，查询地址等！\n\n自用嘎嘎靠谱，快来试试把！\nhttps://t.me/BuyTrxbot")
+            InlineKeyboardButton.WithSwitchInlineQuery("好友分享", "\n推荐一款全能型机器人：\n可自助兑换TRX，监控钱包，查询地址等！\n\n自用嘎嘎靠谱，快来试试把！\nhttps://t.me/Yifanfu_bot")
         }
     });
 
@@ -19098,7 +19098,7 @@ if (faxianCommandRegex.IsMatch(message.Text))
                 // 用户不是VIP，检查是否在群组中
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -19129,7 +19129,7 @@ if (faxianCommandRegex.IsMatch(message.Text))
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -19458,7 +19458,7 @@ if (messageText.StartsWith("/gongtongqunzu"))
 {
     var chatId = message.Chat.Id;
     var userId = message.From.Id;
-    var targetGroupId = -1003921428196; // 指定的群组ID
+    var targetGroupId = -1005855198716; // 指定的群组ID
 
     try
     {
@@ -19476,7 +19476,11 @@ if (messageText.StartsWith("/gongtongqunzu"))
             // 用户不在群组中
             await botClient.SendTextMessageAsync(
                 chatId: chatId,
-                text: "暂无共同群！"
+                text: "暂无共同群！",
+                replyMarkup: new InlineKeyboardMarkup(new[]
+                {
+                    InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
+                })
             );
         }
     }
@@ -19740,7 +19744,7 @@ if (messageText.StartsWith("/jisuzhangdie") || messageText.Contains("市场异�
             {
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -19771,7 +19775,7 @@ if (messageText.StartsWith("/jisuzhangdie") || messageText.Contains("市场异�
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -19933,7 +19937,7 @@ if (messageText.StartsWith("/caifu") || messageText.Equals("财富密码"))
             {
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -19964,7 +19968,7 @@ if (messageText.StartsWith("/caifu") || messageText.Equals("财富密码"))
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -20050,7 +20054,7 @@ if (messageText.StartsWith("/1hshuju"))
             {
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -20081,7 +20085,7 @@ if (messageText.StartsWith("/1hshuju"))
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -20157,7 +20161,7 @@ if (messageText.StartsWith("/24hshuju"))
             {
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -20188,7 +20192,7 @@ if (messageText.StartsWith("/24hshuju"))
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -20258,7 +20262,7 @@ else if (messageText.StartsWith("/7dshuju"))
             {
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -20289,7 +20293,7 @@ else if (messageText.StartsWith("/7dshuju"))
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -20561,7 +20565,7 @@ if (message.Text.Equals("签到", StringComparison.OrdinalIgnoreCase) || message
         {
             InlineKeyboardMarkup inlineKeyboard = new InlineKeyboardMarkup(new[]
             {
-                InlineKeyboardButton.WithUrl("机器人交流群", "https://t.me/TrxPifa1")
+                InlineKeyboardButton.WithUrl("机器人交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
             });
 
             await botClient.SendTextMessageAsync(
@@ -21586,7 +21590,7 @@ if (messageText.Contains("代开") || messageText.Contains("Premium"))
 3个月：<b>24.99 u </b>
 6个月：<b>39.99 u </b>
 1年度：<b>70.99 u </b>
-<tg-spoiler><a href='https://t.me/BuyTrxbot?start=provip'>已是 FF Pro会员？降价为：20u/35u/65u</a></tg-spoiler>
+<tg-spoiler><a href='https://t.me/Yifanfu_bot?start=provip'>已是 FF Pro会员？降价为：20u/35u/65u</a></tg-spoiler>
 
 开通电报会员的好处：
 <blockquote expandable>1：会员看片秒开-不卡
@@ -21684,7 +21688,7 @@ if (messageText.Equals("/about", StringComparison.OrdinalIgnoreCase) ||
         {
             new[]
             {
-                InlineKeyboardButton.WithUrl("开始使用", "https://t.me/BuyTrxbot")
+                InlineKeyboardButton.WithUrl("开始使用", "https://t.me/Yifanfu_bot")
             }
         });
     }
@@ -22794,7 +22798,7 @@ else if (messageText.Contains("#")) // 检查消息是否包含#
         {
             var inlineKeyboard = new InlineKeyboardMarkup(new[]
             {
-                InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
             });
 
             await botClient.SendTextMessageAsync(
@@ -22820,7 +22824,7 @@ else if (Regex.IsMatch(messageText, @"^trx\s+\d{4}/\d{2}/\d{2}\s+\d{2}\.\d{2}$",
     // 如果消息是"TRX+时间"的格式，直接回复用户
     var inlineKeyboard = new InlineKeyboardMarkup(new[]
     {
-        InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+        InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
     });
 
     await botClient.SendTextMessageAsync(
@@ -23150,7 +23154,7 @@ reply += $"<b>↘️历史最低：</b>{historicalLowDate}   {formattedHistorica
                     reply += priceInfo;
 
 // 创建内联键盘按钮
-    string botUsername = "BuyTrxbot"; // 替换为你的机器人的用户名
+    string botUsername = "Yifanfu_bot"; // 替换为你的机器人的用户名
     string startParameter = ""; // 如果你希望机器人在被添加到群组时收到一个特定的消息，可以设置这个参数
     string shareLink = $"https://t.me/{botUsername}?startgroup={startParameter}";
                     
@@ -23491,7 +23495,7 @@ if (messageText.StartsWith("/bijiacha"))
                 // 用户不是VIP，检查是否在群组中
                 try
                 {
-                    var member = await botClient.GetChatMemberAsync(-1003921428196, userId);
+                    var member = await botClient.GetChatMemberAsync(-1005855198716, userId);
                     if (member.Status != ChatMemberStatus.Left && member.Status != ChatMemberStatus.Kicked)
                     {
                         // 用户在群组中，检查查询次数
@@ -23522,7 +23526,7 @@ if (messageText.StartsWith("/bijiacha"))
                         // 用户不在群组中，提示加入群组
                         var keyboard = new InlineKeyboardMarkup(new InlineKeyboardButton[]
                         {
-                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/TrxPifa1")
+                            InlineKeyboardButton.WithUrl("点击加入交流群", "https://t.me/+1JVJX2n6uG01MzQ0")
                         });
 
                         await botClient.SendTextMessageAsync(
@@ -25321,7 +25325,7 @@ static async Task<Message> Start(ITelegramBotClient botClient, Message message)
 
         // 发送欢迎消息和键盘
         string username = message.From.FirstName;
-        string botUsername = "BuyTrxbot"; // 替换为你的机器人的用户名
+        string botUsername = "Yifanfu_bot"; // 替换为你的机器人的用户名
         string startParameter = ""; // 如果你希望机器人在被添加到群组时收到一个特定的消息，可以设置这个参数
         string shareLink = $"https://t.me/{botUsername}?startgroup={startParameter}";
         string groupFunctionText = $"<a href=\"{shareLink}\">⚠️ 点击拉我进群，有人修改资料将播报提醒！</a>";
@@ -25400,7 +25404,7 @@ var inlineKeyboard = new InlineKeyboardMarkup(new[]
 {
     InlineKeyboardButton.WithCallbackData("简体中文", "中文"),
     InlineKeyboardButton.WithCallbackData("文本加密", "加密"),
-    InlineKeyboardButton.WithSwitchInlineQuery("好友分享", "\n推荐一款全能型机器人：\n可自助兑换TRX，监控钱包，查询地址等！\n\n自用嘎嘎靠谱，快来试试把！\nhttps://t.me/BuyTrxbot")
+    InlineKeyboardButton.WithSwitchInlineQuery("好友分享", "\n推荐一款全能型机器人：\n可自助兑换TRX，监控钱包，查询地址等！\n\n自用嘎嘎靠谱，快来试试把！\nhttps://t.me/Yifanfu_bot")
 });
 
 // 发送分享按钮消息
@@ -25452,7 +25456,7 @@ static async Task<Message> Start(ITelegramBotClient botClient, Message message)
 
         // 发送欢迎消息和键盘
         string username = message.From.FirstName;
-        string botUsername = "BuyTrxbot"; // 替换为你的机器人的用户名
+        string botUsername = "Yifanfu_bot"; // 替换为你的机器人的用户名
         string startParameter = ""; // 如果你希望机器人在被添加到群组时收到一个特定的消息，可以设置这个参数
         string shareLink = $"https://t.me/{botUsername}?startgroup={startParameter}";
         string groupFunctionText = $"<a href=\"{shareLink}\">⚠️ 点击拉我进群，有人修改资料将播报提醒！</a>";
