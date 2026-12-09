@@ -6737,6 +6737,9 @@ private static void UpdatePriceAlertInfo(long userId, string symbol, decimal cur
 // 添加一个类级别的变量来跟踪虚拟广告是否正在运行
 private static bool isVirtualAdvertisementRunning = false;
 private static CancellationTokenSource virtualAdCancellationTokenSource = new CancellationTokenSource();
+// 20261209: 兑换通知任务引用 + 启动锁，与 /qdgg 广告同一修法
+private static Task virtualAdTask = null;
+private static readonly object virtualAdLock = new object();
 static async Task SendVirtualAdvertisement(ITelegramBotClient botClient, CancellationToken cancellationToken, IBaseRepository<TokenRate> rateRepository, decimal FeeRate)
 {
     var random = new Random();
@@ -6745,6 +6748,9 @@ static async Task SendVirtualAdvertisement(ITelegramBotClient botClient, Cancell
     bool hasSentAdInQuietHours = false;
     while (!cancellationToken.IsCancellationRequested)
     {
+        // 20261209: 每轮单独 try/catch，单轮异常只记日志、等60秒进下一轮，不再整任务退出；只有取消才退出（兑换内容、3600-4000秒间隔一字未改）
+        try
+        {
         cancellationToken.ThrowIfCancellationRequested(); // 检查取消请求
 
         var now = DateTime.Now;
@@ -6847,6 +6853,24 @@ static async Task SendVirtualAdvertisement(ITelegramBotClient botClient, Cancell
 
         // 在3600-4000秒内随机等待
         await Task.Delay(TimeSpan.FromSeconds(random.Next(3600, 4000)), cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            throw; // 被取消则退出
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"兑换通知单轮异常：{ex.Message}\n{ex.StackTrace}");
+            // 单轮异常后等60秒进下一轮，不再整任务退出
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(60), cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                throw; // 等待期间被取消则退出
+            }
+        }
     }
 }
 // 在类的成员变量中定义一个定时器和榜单
@@ -14490,6 +14514,8 @@ public static class GroupManager
 {
     private static HashSet<long> groupIds = new HashSet<long>();
     public static HashSet<long> BlacklistedGroupIds = new HashSet<long>();
+    // 20261209: 群列表锁，广告循环遍历与消息处理增删并发会抛“集合已被修改”从而杀死广告任务
+    private static readonly object groupIdsLock = new object();
     static GroupManager()
     {
         // 添加初始群组 ID
@@ -14497,20 +14523,26 @@ public static class GroupManager
         //groupIds.Add(-917223865);  // 添加第二个初始群组 ID
     }
 
-    public static IReadOnlyCollection<long> GroupIds => groupIds.ToList().AsReadOnly();
+    public static IReadOnlyCollection<long> GroupIds
+    {
+        get
+        {
+            lock (groupIdsLock) { return groupIds.ToList().AsReadOnly(); }
+        }
+    }
 
     public static void AddGroupId(long id)
     {
         // 只有当 ID 是负数时才将其添加到 groupIds 集合中
         if (id < 0)
         {
-            groupIds.Add(id);
+            lock (groupIdsLock) { groupIds.Add(id); }
         }
     }
 
     public static void RemoveGroupId(long id)  // 这是新添加的方法
     {
-        groupIds.Remove(id);
+        lock (groupIdsLock) { groupIds.Remove(id); }
     }
 
     public static void ToggleAdvertisement(long groupId, bool enable)
@@ -14526,9 +14558,12 @@ public static class GroupManager
     }
 }
 // 添加一个类级别的变量来跟踪广告是否正在运行
-private static bool isAdvertisementRunning = false;     
+private static bool isAdvertisementRunning = false;
 // 添加一个类级别的 CancellationTokenSource 以管理广告任务的取消
 private static CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+// 20261209: 广告任务引用 + 启动锁，用于 /qdgg 重启时防旧任务收尾误杀新任务
+private static Task advertisementTask = null;
+private static readonly object advertisementLock = new object();
 //加密文本
 public static class TextCryptoHelper
 {
@@ -14723,9 +14758,10 @@ private static long _g1()
 }   
 static async Task SendAdvertisement(ITelegramBotClient botClient, CancellationToken cancellationToken, IBaseRepository<TokenRate> rateRepository, decimal FeeRate)
 {
-    try
+    // 20261209: 每轮单独 try/catch——单轮异常只记日志、等10秒进下一轮，不再整任务退出；只有取消才退出（广告内容、600秒撤回、5秒间隔一字未改）
+    while (!cancellationToken.IsCancellationRequested)
     {
-        while (!cancellationToken.IsCancellationRequested)
+        try
         {
             // 并发启动所有异步任务
             var rateTask = rateRepository.Where(x => x.Currency == Currency.USDT && x.ConvertCurrency == Currency.TRX).FirstAsync(x => x.Rate);
@@ -14884,17 +14920,24 @@ static async Task SendAdvertisement(ITelegramBotClient botClient, CancellationTo
             // 5秒后下一轮
             await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
         }
-    }
-    catch (OperationCanceledException)
-    {
-        Console.WriteLine("广告发送任务被取消。");
-        throw; // 必须抛出
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"广告发送过程中出现异常：{ex.Message}\n{ex.StackTrace}");
-        // 原始核心重试逻辑：异常后等10秒自动继续循环
-        await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine("广告发送任务被取消。");
+            throw; // 必须抛出
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"广告发送过程中出现异常：{ex.Message}\n{ex.StackTrace}");
+            // 单轮异常后等10秒进下一轮（原逻辑是等10秒后整任务退出，现改为继续循环）
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                throw; // 等待期间被取消则退出
+            }
+        }
     }
 }
 
@@ -22312,49 +22355,46 @@ if (messageText.StartsWith("/xuni"))
     }
 
     string responseMessage;
-    // 确保旧任务被清理
-    if (isVirtualAdvertisementRunning || virtualAdCancellationTokenSource != null)
+    // 20261209: 重启加锁 + 旧任务只清自己的 CTS；收尾回调只清理本次任务自己的状态（与 /qdgg 同一修法）
+    CancellationTokenSource newCts20261209;
+    Task vTask20261209;
+    lock (virtualAdLock)
     {
-        try
+        bool hadOldTask20261209 = isVirtualAdvertisementRunning || virtualAdCancellationTokenSource != null;
+        var oldCts20261209 = virtualAdCancellationTokenSource;
+        virtualAdCancellationTokenSource = null;
+        isVirtualAdvertisementRunning = false;
+        bool cleanupError20261209 = false;
+        if (oldCts20261209 != null)
         {
-            if (virtualAdCancellationTokenSource != null)
+            try
             {
-                virtualAdCancellationTokenSource.Cancel(); // 尝试取消旧任务
-                virtualAdCancellationTokenSource.Dispose(); // 释放旧的 CancellationTokenSource
-                virtualAdCancellationTokenSource = null; // 清空引用
+                oldCts20261209.Cancel(); // 尝试取消旧任务
                 Console.WriteLine("之前的兑换通知任务被正确取消并清理，准备启动新任务。");
             }
-            responseMessage = "兑换通知已重新启动！";
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"清理旧兑换通知任务时发生错误：{ex.Message}");
-            responseMessage = "兑换通知已重新启动（清理旧任务时有错误）！";
-        }
-        finally
-        {
-            isVirtualAdvertisementRunning = false; // 强制重置状态
-        }
-    }
-    else
-    {
-        responseMessage = "兑换通知已启动！";
-    }
-
-    // 创建新的 CancellationTokenSource
-    virtualAdCancellationTokenSource = new CancellationTokenSource();
-    isVirtualAdvertisementRunning = true; // 标记虚拟广告任务为运行状态
-
-    var rateRepository = provider.GetRequiredService<IBaseRepository<TokenRate>>();
-    _ = SendVirtualAdvertisement(botClient, virtualAdCancellationTokenSource.Token, rateRepository, FeeRate)
-        .ContinueWith(task =>
-        {
-            isVirtualAdvertisementRunning = false;
-            if (virtualAdCancellationTokenSource != null)
+            catch (Exception ex)
             {
-                virtualAdCancellationTokenSource.Dispose();
-                virtualAdCancellationTokenSource = null;
+                Console.WriteLine($"清理旧兑换通知任务时发生错误：{ex.Message}");
+                cleanupError20261209 = true;
             }
+            finally
+            {
+                try { oldCts20261209.Dispose(); } catch { }
+            }
+        }
+        responseMessage = !hadOldTask20261209 ? "兑换通知已启动！"
+            : (cleanupError20261209 ? "兑换通知已重新启动（清理旧任务时有错误）！" : "兑换通知已重新启动！");
+
+        // 创建新的 CancellationTokenSource
+        newCts20261209 = new CancellationTokenSource();
+        virtualAdCancellationTokenSource = newCts20261209;
+        isVirtualAdvertisementRunning = true; // 标记虚拟广告任务为运行状态
+
+        var rateRepository = provider.GetRequiredService<IBaseRepository<TokenRate>>();
+        vTask20261209 = SendVirtualAdvertisement(botClient, newCts20261209.Token, rateRepository, FeeRate);
+        virtualAdTask = vTask20261209;
+        _ = vTask20261209.ContinueWith(task =>
+        {
             if (task.IsFaulted)
             {
                 Console.WriteLine($"兑换通知任务异常结束：{task.Exception?.InnerException?.Message}");
@@ -22363,7 +22403,19 @@ if (messageText.StartsWith("/xuni"))
             {
                 Console.WriteLine("兑换通知任务因取消操作而终止。");
             }
+            // 只清理本次任务自己的 CTS 和状态：如果字段已被新任务替换，绝不动它
+            if (ReferenceEquals(virtualAdCancellationTokenSource, newCts20261209))
+            {
+                virtualAdCancellationTokenSource = null;
+            }
+            try { newCts20261209.Dispose(); } catch { }
+            if (ReferenceEquals(virtualAdTask, vTask20261209))
+            {
+                virtualAdTask = null;
+                isVirtualAdvertisementRunning = false;
+            }
         });
+    }
 
     // 向用户发送启动确认消息
     _ = botClient.SendTextMessageAsync(
@@ -22393,13 +22445,31 @@ if (message.Chat.Type == ChatType.Group || message.Chat.Type == ChatType.Supergr
         GroupManager.BlacklistedGroupIds.Remove(groupId);
         botResponseMessage = await botClient.SendTextMessageAsync(groupId, "兑换通知已开启。"); // 发送确认消息
 
-        if (!isVirtualAdvertisementRunning)
+        // 20261209: 与 /xuni 同一修法，收尾只清理本次任务自己的状态，防旧任务回调误清新任务
+        lock (virtualAdLock)
         {
-            virtualAdCancellationTokenSource = new CancellationTokenSource(); // 创建新的 CancellationTokenSource
-            isVirtualAdvertisementRunning = true; // 更新运行状态
-            var rateRepository = provider.GetRequiredService<IBaseRepository<TokenRate>>();
-            _ = SendVirtualAdvertisement(botClient, virtualAdCancellationTokenSource.Token, rateRepository, FeeRate)
-                .ContinueWith(_ => isVirtualAdvertisementRunning = false); // 广告结束后更新运行状态
+            if (!isVirtualAdvertisementRunning)
+            {
+                var newCts20261209 = new CancellationTokenSource(); // 创建新的 CancellationTokenSource
+                virtualAdCancellationTokenSource = newCts20261209;
+                isVirtualAdvertisementRunning = true; // 更新运行状态
+                var rateRepository = provider.GetRequiredService<IBaseRepository<TokenRate>>();
+                var vTask20261209 = SendVirtualAdvertisement(botClient, newCts20261209.Token, rateRepository, FeeRate);
+                virtualAdTask = vTask20261209;
+                _ = vTask20261209.ContinueWith(task =>
+                {
+                    if (ReferenceEquals(virtualAdCancellationTokenSource, newCts20261209))
+                    {
+                        virtualAdCancellationTokenSource = null;
+                    }
+                    try { newCts20261209.Dispose(); } catch { }
+                    if (ReferenceEquals(virtualAdTask, vTask20261209))
+                    {
+                        virtualAdTask = null;
+                        isVirtualAdvertisementRunning = false; // 广告结束后更新运行状态
+                    }
+                });
+            }
         }
     }
     // ... 其他代码 ...
@@ -23288,36 +23358,42 @@ if (messageText.StartsWith("/qdgg"))
         return; // 非指定用户，直接返回，不处理也不回复
     }
 
-    // 确保旧任务被清理
-    if (isAdvertisementRunning || cancellationTokenSource != null)
+    // 20261209: 重启加锁 + 旧任务只清自己的 CTS；收尾回调只清理本次任务自己的 CTS，字段已被新任务替换时绝不动它
+    // （旧回调无条件 Dispose 字段里的 CTS，是 /qdgg 重启后新任务立刻被杀的主因）
+    CancellationTokenSource newCts20261209;
+    Task adTask20261209;
+    lock (advertisementLock)
     {
-        try
+        // 确保旧任务被清理：只取消/释放旧 CTS 的本地引用
+        var oldCts20261209 = cancellationTokenSource;
+        cancellationTokenSource = null;
+        isAdvertisementRunning = false;
+        if (oldCts20261209 != null)
         {
-            if (cancellationTokenSource != null)
+            try
             {
-                cancellationTokenSource.Cancel(); // 尝试取消旧任务
-                cancellationTokenSource.Dispose(); // 释放旧的 CancellationTokenSource
-                cancellationTokenSource = null; // 清空引用
+                oldCts20261209.Cancel(); // 尝试取消旧任务
                 Console.WriteLine("旧广告任务已取消并清理，准备启动新任务。");
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"清理旧任务时发生错误：{ex.Message}");
+            }
+            finally
+            {
+                try { oldCts20261209.Dispose(); } catch { }
+            }
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"清理旧任务时发生错误：{ex.Message}");
-        }
-        finally
-        {
-            isAdvertisementRunning = false; // 强制重置状态
-        }
-    }
 
-    // 创建新的 CancellationTokenSource
-    cancellationTokenSource = new CancellationTokenSource();
-    isAdvertisementRunning = true; // 标记广告任务为运行状态
+        // 创建新的 CancellationTokenSource
+        newCts20261209 = new CancellationTokenSource();
+        cancellationTokenSource = newCts20261209;
+        isAdvertisementRunning = true; // 标记广告任务为运行状态
 
-    var rateRepository = provider.GetRequiredService<IBaseRepository<TokenRate>>();
-    _ = SendAdvertisement(botClient, cancellationTokenSource.Token, rateRepository, FeeRate)
-        .ContinueWith(task =>
+        var rateRepository = provider.GetRequiredService<IBaseRepository<TokenRate>>();
+        adTask20261209 = SendAdvertisement(botClient, newCts20261209.Token, rateRepository, FeeRate);
+        advertisementTask = adTask20261209;
+        _ = adTask20261209.ContinueWith(task =>
         {
             if (task.IsCanceled)
             {
@@ -23327,14 +23403,19 @@ if (messageText.StartsWith("/qdgg"))
             {
                 Console.WriteLine($"广告任务出现错误：{task.Exception?.InnerException?.Message}");
             }
-            // 清理状态
-            isAdvertisementRunning = false;
-            if (cancellationTokenSource != null)
+            // 只清理本次任务自己的 CTS 和状态：如果字段已被新任务替换，绝不动它
+            if (ReferenceEquals(cancellationTokenSource, newCts20261209))
             {
-                cancellationTokenSource.Dispose();
                 cancellationTokenSource = null;
             }
+            try { newCts20261209.Dispose(); } catch { }
+            if (ReferenceEquals(advertisementTask, adTask20261209))
+            {
+                advertisementTask = null;
+                isAdvertisementRunning = false;
+            }
         });
+    }
 
     // 向用户发送启动确认消息
     _ = botClient.SendTextMessageAsync(
